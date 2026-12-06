@@ -1,5 +1,8 @@
 // FLIGHT COMPUTER CLASS
 #pragma once
+#include <iosfwd>
+
+#include "libs/parse_config.hpp"
 
 // FlightComputer class definition
 class FlightComputer {
@@ -19,11 +22,10 @@ class FlightComputer {
             double attitude;     // in degrees (0-360)
             double temperature;  // in Kelvin
             double batteryLevel; // in percentage (0-100)
-            bool isBatteryLow;   // true if battery level is below a certain threshold, false otherwise
         };
 
         // FlightComputer constructor
-        FlightComputer();
+        explicit FlightComputer(FlightSoftwareConfig config = {});
 
         // Get the current flight mode and state
         FlightMode mode() const;
@@ -43,6 +45,9 @@ class FlightComputer {
 
     private:
         // Private member variables
+        FlightSoftwareConfig config_;
         FlightMode currentMode_;
         FlightState currentTelemetry_;
 };
+
+std::ostream& operator<<(std::ostream& os, FlightComputer::FlightMode mode);

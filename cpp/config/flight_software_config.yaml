@@ -1,0 +1,4 @@
+exclude_nan_rows: false
+battery_safety_threshold_pct: 20.0
+battery_nominal_threshold_pct: 40.0
+battery_image_min_pct: 80.0

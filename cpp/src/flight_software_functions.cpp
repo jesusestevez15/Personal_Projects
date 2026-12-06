@@ -3,9 +3,23 @@
 #include <iostream>
 
 // FlightComputer class implementation
-FlightComputer::FlightComputer()
-    : currentMode_(FlightMode::SAFETY),
-      currentTelemetry_{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, false} {}
+FlightComputer::FlightComputer(FlightSoftwareConfig config)
+    : config_(config),
+      currentMode_(FlightMode::SAFETY),
+      currentTelemetry_{0.0, 0.0, 0.0, 0.0, 0.0, 0.0} {}
+
+std::ostream& operator<<(std::ostream& os, FlightComputer::FlightMode mode) {
+    switch (mode) {
+        case FlightComputer::FlightMode::SAFETY:
+            return os << "SAFETY";
+        case FlightComputer::FlightMode::NOMINAL:
+            return os << "NOMINAL";
+        case FlightComputer::FlightMode::TAKING_IMAGES:
+            return os << "TAKING_IMAGES";
+    }
+
+    return os << "UNKNOWN";
+}
 
 // FlightComputer member function implementations:
 // Get the current flight mode
@@ -65,18 +79,21 @@ void FlightComputer::checkBatteryLevel() const {
 
 // Update the flight mode based on the current telemetry data
 void FlightComputer::updateFlightMode() {
-    if (currentTelemetry_.batteryLevel < 20.0 && currentMode_ != FlightMode::SAFETY) {
+    if (currentTelemetry_.batteryLevel < config_.battery_safety_threshold_pct &&
+        currentMode_ != FlightMode::SAFETY) {
         std::cout << "Battery is very low. Switching to SAFETY mode.\n" << std::endl;
         currentMode_ = FlightMode::SAFETY;
     }
 
-    if (!currentTelemetry_.isBatteryLow && currentMode_ == FlightMode::SAFETY) {
-        if (currentTelemetry_.batteryLevel > 80.0) {
+    if (currentTelemetry_.batteryLevel > config_.battery_safety_threshold_pct) {
+        if (currentTelemetry_.batteryLevel > config_.battery_image_min_pct &&
+            currentMode_ != FlightMode::TAKING_IMAGES) {
             std::cout << "Battery level is sufficient. Switching to TAKING_IMAGES mode.\n" << std::endl;
             currentMode_ = FlightMode::TAKING_IMAGES;
         }
 
-        if (currentMode_ == FlightMode::TAKING_IMAGES && currentTelemetry_.batteryLevel < 40.0) {
+        if (currentTelemetry_.batteryLevel < config_.battery_nominal_threshold_pct &&
+            currentMode_ != FlightMode::NOMINAL) {
             std::cout << "Battery level is low. Switching to NOMINAL mode.\n" << std::endl;
             currentMode_ = FlightMode::NOMINAL;
         }
